@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Raffle Draw</title>
+
+<style>
+  body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: radial-gradient(circle, #eaf6ee, #cdebd8);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+  }
+
+  .raffle-box {
+    background: #fff;
+    padding: 40px;
+    border-radius: 18px;
+    text-align: center;
+    box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+    width: 420px;
+  }
+
+  h2 {
+    color: #1e8e3e;
+    margin-bottom: 20px;
+  }
+
+  .name-display {
+    font-size: 1.5rem;
+    font-weight: bold;
+    padding: 20px;
+    border-radius: 12px;
+    background: #eaf6ee;
+    margin-bottom: 20px;
+    min-height: 60px;
+  }
+
+  button {
+    background: #1e8e3e;
+    color: #fff;
+    border: none;
+    padding: 14px 24px;
+    font-size: 1rem;
+    border-radius: 10px;
+    cursor: pointer;
+  }
+
+  button:disabled {
+    background: #9bbfa7;
+    cursor: not-allowed;
+  }
+</style>
+</head>
+
+<body>
+
+<div class="raffle-box">
+  <h2>🎉 Raffle Draw 🎉</h2>
+  <div class="name-display" id="nameBox">Ready</div>
+  <button id="drawBtn">Draw Winner</button>
+</div>
+
+<script>
+const apiURL = "https://script.google.com/macros/s/AKfycbyomAbT4ga0YtKUg6G-5gKQxklZpM6NTBoG5kqGih4-x0VL7hTMLwrMCQCVyRn-j4dp/exec";
+const nameBox = document.getElementById("nameBox");
+const drawBtn = document.getElementById("drawBtn");
+
+let names = [];
+let shuffleInterval;
+
+fetch(apiURL)
+  .then(res => res.json())
+  .then(data => {
+    names = data;
+    nameBox.innerText = "Loaded " + names.length + " entries";
+  });
+
+drawBtn.addEventListener("click", () => {
+  if (names.length === 0) return;
+
+  drawBtn.disabled = true;
+  let counter = 0;
+
+  shuffleInterval = setInterval(() => {
+    const randomName = names[Math.floor(Math.random() * names.length)];
+    nameBox.innerText = randomName;
+    counter++;
+
+    if (counter > 30) {
+      clearInterval(shuffleInterval);
+      drawBtn.disabled = false;
+    }
+  }, 100);
+});
+</script>
+
+</body>
+</html>
